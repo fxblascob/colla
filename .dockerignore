@@ -1,0 +1,13 @@
+.git
+.gitignore
+config.php
+config.servidor.php
+config.example.php
+colla.sql
+migracion_mejoras.sql
+docker-compose.yml
+config.yaml
+DOCS.md
+*:Zone.Identifier
+.DS_Store
+Thumbs.db

@@ -33,7 +33,7 @@ DROP TABLE IF EXISTS `ccaa`;
 CREATE TABLE `ccaa` (
   `id` tinyint(4) UNSIGNED NOT NULL,
   `nombre` varchar(100) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci COMMENT='Lista de Comunicades Autónomas';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Lista de Comunidades Autónomas';
 
 --
 -- Volcado de datos para la tabla `ccaa`
@@ -69,9 +69,9 @@ INSERT INTO `ccaa` (`id`, `nombre`) VALUES
 DROP TABLE IF EXISTS `municipios`;
 CREATE TABLE `municipios` (
   `id` smallint(6) UNSIGNED NOT NULL,
-  `id_provincia` smallint(6) NOT NULL,
+  `id_provincia` smallint(6) UNSIGNED NOT NULL,
   `nombre` varchar(100) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci COMMENT='Lista de Municipios';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Lista de Municipios';
 
 --
 -- Volcado de datos para la tabla `municipios`
@@ -8210,7 +8210,7 @@ CREATE TABLE `provincias` (
   `id` smallint(6) UNSIGNED NOT NULL,
   `id_ccaa` tinyint(4) UNSIGNED NOT NULL,
   `nombre` varchar(30) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci COMMENT='Lista de Provincias';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Lista de Provincias';
 
 --
 -- Volcado de datos para la tabla `provincias`
@@ -8279,47 +8279,81 @@ INSERT INTO `provincias` (`id`, `id_ccaa`, `nombre`) VALUES
 DROP TABLE IF EXISTS `restaurantes`;
 CREATE TABLE `restaurantes` (
   `id` int(11) NOT NULL,
-  `id_municipio` int(11) NOT NULL,
-  `nombre` varchar(50) NOT NULL,
-  `comentarios` varchar(250) NOT NULL,
-  `calificacion` enum('1','2','3','4','5') NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  `id_municipio` smallint(6) UNSIGNED NOT NULL,
+  `nombre` varchar(100) NOT NULL,
+  `comentarios` varchar(500) NOT NULL,
+  `calificacion` enum('1','2','3','4','5') NOT NULL,
+  `estado` enum('visitado','pendiente') NOT NULL DEFAULT 'visitado',
+  `precio` enum('','€','€€','€€€') NOT NULL DEFAULT '',
+  `telefono` varchar(20) NOT NULL DEFAULT '',
+  `requiere_reserva` tinyint(1) NOT NULL DEFAULT 0,
+  `maps_url` varchar(255) NOT NULL DEFAULT '',
+  `latitud` decimal(10,7) DEFAULT NULL,
+  `longitud` decimal(10,7) DEFAULT NULL,
+  `eliminado` tinyint(1) NOT NULL DEFAULT 0,
+  `eliminado_en` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Volcado de datos para la tabla `restaurantes`
 --
 
-INSERT INTO `restaurantes` (`id`, `id_municipio`, `nombre`, `comentarios`, `calificacion`) VALUES
-(33, 967, 'Ca\'Cham', 'Bon mengar i decoració chula', '4'),
-(35, 821, 'Chiringuito Mascarat', 'Situació inmillorable, a la vora del mar en una zona espectacular, mengar aceptable i Bon preu', '4'),
-(36, 821, 'El Cranc', 'Junto al mar, tiene dos turnos a las 13h y a las 15h. Buena comida, precio medio, hay que reservar con antelación', '4'),
-(37, 4786, 'Moon', 'Bon restaurant especialitzat en marisc de llotja. Preu adjustat.', '5'),
-(38, 628, 'La mar de arroz', 'Pequeño restaurante con una carta de arroces impresionante, buena atención y estancia agradable, hay que reservar con bastante antelación.', '5'),
-(39, 628, 'Restaurante Plaza Canalla', 'Buen arroz, croquetas buenísimas y buen servicio....pulpo de medalla', '4'),
-(40, 628, 'Mesón de Mairely', 'Menú de batalla cojonudo. Si tienen pulpo a la gallega de segundo pedirlo. Cubanitas simpáticas de camareras. Sobre 12/13 euros el menú. En Babel', '4'),
-(41, 875, 'El Nacional', 'El local está situado en pleno Paseo de Gracia y tiene una superficie de 2.600 m2, tiene varias zonas: brasería, llotja, tapería, parada, barra de cervezas, barra de vinos y embutidos, barra de ostras, barra de cócteles y el magatzem', '4'),
-(43, 3924, 'La Gándara ', 'Comida casera, de cuchara, Cocido montañés, Brioche 20-25€ por persona.\r\nRaciones generosas, buen vino, entorno montaña con paseo hacia antigua mina', '5'),
-(44, 1662, 'el tunel', 'Buenas raciones de marisquito , ensalada de ventresca, navajas, rabas, tabla de quesos, buen servicio y sobre unos 20 € por persona', '4'),
-(45, 3575, 'Meson  Castril  (Pechon)', 'Buena atención  lugar muy agradable, raciones muy correctas, calidad-precio bien  entre 15 y 20 €', '4'),
-(46, 953, 'Taberna Elisa (Los Islares)', 'Comida de cuchara espectacular, precio mas que razonable,  menu del dia a 15 €, todo tipo de tapas . Recomendable 100*100', '4'),
-(50, 3809, 'Freidura de Santa Monica', 'Pescaito', '5'),
-(53, 3, 'Taberna Palo Cortao', 'Estupenda taberna para tapear o comer, junto al mercado municipal', '5'),
-(54, 3809, 'Bar Aixa', 'Bar y plaza espectacular en el Albaizín solo paisanos en un ambiente estupendo', '5'),
-(55, 4190, 'Asador espadin', 'Buena carne a la brasa. Buen servicio y buen precio', '5'),
-(56, 2273, 'Frasquitin', 'No hace falta reservar, comedor enorme, se come como Dios', '5'),
-(57, 5223, 'El hogar del pescador', 'Esta al port, pendent d\'anar', '4'),
-(58, 7359, 'TGN gastrobar', 'Mengar de primera y preu contingut.\r\nProbar encisam  de bolets i albargina', '5'),
-(59, 1867, 'Celler sa premsa', 'Espectacular lloc, nomes gent de Mallorca, preu ajustat', '5');
+INSERT INTO `restaurantes` (`id`, `id_municipio`, `nombre`, `comentarios`, `calificacion`, `estado`, `precio`, `telefono`, `requiere_reserva`, `maps_url`, `eliminado`, `eliminado_en`) VALUES
+(33, 967, 'Ca\'Cham', 'Bon mengar i decoració chula', '4', 'visitado', '', '', 0, '', 0, NULL),
+(35, 821, 'Chiringuito Mascarat', 'Situació inmillorable, a la vora del mar en una zona espectacular, mengar aceptable i Bon preu', '4', 'visitado', '€€', '', 0, '', 0, NULL),
+(36, 821, 'El Cranc', 'Junto al mar, tiene dos turnos a las 13h y a las 15h. Buena comida, precio medio, hay que reservar con antelación', '4', 'visitado', '€€', '', 1, '', 0, NULL),
+(37, 4786, 'Moon', 'Bon restaurant especialitzat en marisc de llotja. Preu adjustat.', '5', 'visitado', '€€', '', 0, '', 0, NULL),
+(38, 628, 'La mar de arroz', 'Pequeño restaurante con una carta de arroces impresionante, buena atención y estancia agradable, hay que reservar con bastante antelación.', '5', 'visitado', '', '', 1, '', 0, NULL),
+(39, 628, 'Restaurante Plaza Canalla', 'Buen arroz, croquetas buenísimas y buen servicio....pulpo de medalla', '4', 'visitado', '', '', 0, '', 0, NULL),
+(40, 628, 'Mesón de Mairely', 'Menú de batalla cojonudo. Si tienen pulpo a la gallega de segundo pedirlo. Cubanitas simpáticas de camareras. Sobre 12/13 euros el menú. En Babel', '4', 'visitado', '€', '', 0, '', 0, NULL),
+(41, 875, 'El Nacional', 'El local está situado en pleno Paseo de Gracia y tiene una superficie de 2.600 m2, tiene varias zonas: brasería, llotja, tapería, parada, barra de cervezas, barra de vinos y embutidos, barra de ostras, barra de cócteles y el magatzem', '4', 'visitado', '', '', 0, '', 0, NULL),
+(43, 3924, 'La Gándara ', 'Comida casera, de cuchara, Cocido montañés, Brioche 20-25€ por persona.\r\nRaciones generosas, buen vino, entorno montaña con paseo hacia antigua mina', '5', 'visitado', '€€', '', 0, '', 0, NULL),
+(44, 1662, 'el tunel', 'Buenas raciones de marisquito , ensalada de ventresca, navajas, rabas, tabla de quesos, buen servicio y sobre unos 20 € por persona', '4', 'visitado', '€€', '', 0, '', 0, NULL),
+(45, 3575, 'Meson  Castril  (Pechon)', 'Buena atención  lugar muy agradable, raciones muy correctas, calidad-precio bien  entre 15 y 20 €', '4', 'visitado', '€€', '', 0, '', 0, NULL),
+(46, 953, 'Taberna Elisa (Los Islares)', 'Comida de cuchara espectacular, precio mas que razonable,  menu del dia a 15 €, todo tipo de tapas . Recomendable 100*100', '4', 'visitado', '€', '', 0, '', 0, NULL),
+(50, 3809, 'Freidura de Santa Monica', 'Pescaito', '5', 'visitado', '', '', 0, '', 0, NULL),
+(53, 3, 'Taberna Palo Cortao', 'Estupenda taberna para tapear o comer, junto al mercado municipal', '5', 'visitado', '', '', 0, '', 0, NULL),
+(54, 3809, 'Bar Aixa', 'Bar y plaza espectacular en el Albaizín solo paisanos en un ambiente estupendo', '5', 'visitado', '', '', 0, '', 0, NULL),
+(55, 4190, 'Asador espadin', 'Buena carne a la brasa. Buen servicio y buen precio', '5', 'visitado', '', '', 0, '', 0, NULL),
+(56, 2273, 'Frasquitin', 'No hace falta reservar, comedor enorme, se come como Dios', '5', 'visitado', '', '', 0, '', 0, NULL),
+(57, 5223, 'El hogar del pescador', 'Esta al port, pendent d\'anar', '4', 'pendiente', '', '', 0, '', 0, NULL),
+(58, 7359, 'TGN gastrobar', 'Mengar de primera y preu contingut.\r\nProbar encisam  de bolets i albargina', '5', 'visitado', '€€', '', 0, '', 0, NULL),
+(59, 1867, 'Celler sa premsa', 'Espectacular lloc, nomes gent de Mallorca, preu ajustat', '5', 'visitado', '€€', '', 0, '', 0, NULL);
 
 --
 -- Índices para tablas volcadas
 --
 
 --
+-- Indices de la tabla `ccaa`
+--
+ALTER TABLE `ccaa`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indices de la tabla `provincias`
+--
+ALTER TABLE `provincias`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_provincias_ccaa` (`id_ccaa`);
+
+--
+-- Indices de la tabla `municipios`
+--
+ALTER TABLE `municipios`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_municipios_provincia` (`id_provincia`),
+  ADD KEY `idx_municipios_nombre` (`nombre`);
+
+--
 -- Indices de la tabla `restaurantes`
 --
 ALTER TABLE `restaurantes`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_restaurantes_municipio` (`id_municipio`),
+  ADD KEY `idx_restaurantes_nombre` (`nombre`),
+  ADD KEY `idx_restaurantes_eliminado` (`eliminado`),
+  ADD KEY `idx_restaurantes_estado` (`estado`);
 
 --
 -- AUTO_INCREMENT de las tablas volcadas

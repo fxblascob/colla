@@ -1,158 +1,214 @@
-<link rel="stylesheet" href="./css/sidebarmenu.css">
-<script src="./js/sidebarmenu.js"></script>
-
 <?php
 
 class Util {
+    private const BASE_RECETAS = 'documentos/receptes';
+
     /**
-     * Crea un menú con estructura de carpetas.
-     * @param string $dir Directorio base.
-     * @param int $nivel Nivel de profundidad.
+     * Resuelve y valida que una ruta esté dentro del directorio permitido de recetas.
+     * Evita ataques de Path Traversal.
+     *
+     * @param string $dir
+     * @return array{abs: string, web: string}|null
+     */
+    private static function resolverRutaPermitida($dir) {
+        $projectRoot = realpath(__DIR__ . '/..');
+        $baseAbs = realpath($projectRoot . DIRECTORY_SEPARATOR . self::BASE_RECETAS);
+        if ($projectRoot === false || $baseAbs === false) {
+            return null;
+        }
+
+        $dir = trim((string)$dir);
+        if ($dir === '') {
+            return ['abs' => $baseAbs, 'web' => './' . self::BASE_RECETAS];
+        }
+
+        $candidato = ($dir[0] === DIRECTORY_SEPARATOR)
+            ? $dir
+            : $projectRoot . DIRECTORY_SEPARATOR . ltrim($dir, './\\');
+
+        $targetAbs = realpath($candidato);
+        if ($targetAbs === false || !is_dir($targetAbs)) {
+            return null;
+        }
+
+        $dentroDeBase = ($targetAbs === $baseAbs)
+            || (strpos($targetAbs, $baseAbs . DIRECTORY_SEPARATOR) === 0);
+
+        if (!$dentroDeBase) {
+            return null;
+        }
+
+        $rel = substr($targetAbs, strlen($projectRoot));
+        $rel = str_replace(DIRECTORY_SEPARATOR, '/', $rel);
+        return [
+            'abs' => $targetAbs,
+            'web' => '.' . $rel,
+        ];
+    }
+
+    /**
+     * Codifica cada segmento de una ruta web para URLs con espacios o acentos.
+     */
+    private static function codificarRutaWeb($webPath) {
+        $segmentos = explode('/', $webPath);
+        $codificados = [];
+        foreach ($segmentos as $seg) {
+            $codificados[] = ($seg === '' || $seg === '.') ? $seg : rawurlencode($seg);
+        }
+        return implode('/', $codificados);
+    }
+
+    private static function formatearTamano($bytes) {
+        if ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 1, ',', '.') . ' MB';
+        }
+        if ($bytes >= 1024) {
+            return number_format($bytes / 1024, 0, ',', '.') . ' KB';
+        }
+        return $bytes . ' B';
+    }
+
+    /**
+     * Renderiza las recetas como tarjetas Bootstrap modernas con acceso seguro.
      */
     public static function crea_enlaces_dir($dir, $nivel = 5) {
-        if (is_dir($dir)) {
-            echo '<div class="sidebarmenu"><br><ul id="sidebarmenu1">';
-            $archivos = self::leerFicherosCarpeta($dir);
-            ksort($archivos);
-            foreach ($archivos as $fil) {
-                $url = $dir . "/" . $fil;
-                if ($fil !== "imagenes_fondo_web" && $fil !== "novedades_fondo_web") {
-                    self::crea_enlace_lista($url, $fil);
-                    if (is_dir($url) && $nivel > 1) {
-                        self::crea_enlaces_subdir($url, $nivel - 1);
-                    }
-                }
+        $ruta = self::resolverRutaPermitida($dir);
+        if ($ruta === null) {
+            echo '<div class="alert alert-danger" role="alert">Directorio no permitido o inexistente.</div>';
+            return;
+        }
+
+        $elementos = self::recopilarElementos($ruta['abs'], $ruta['web'], $nivel);
+
+        echo '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="mb-0"><i class="bi bi-book text-primary"></i> Menjars de la terra <span class="badge bg-secondary">' . count($elementos) . '</span></h5>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="volverARestaurantes()">
+                    <i class="bi bi-arrow-left"></i> Volver a Restaurantes
+                </button>
+              </div>';
+
+        if (empty($elementos)) {
+            echo '<div class="alert alert-secondary text-center" role="alert">No hay documentos disponibles en esta carpeta.</div>';
+            return;
+        }
+
+        echo '<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">';
+        foreach ($elementos as $item) {
+            $tituloSafe = htmlspecialchars($item['titulo'], ENT_QUOTES, 'UTF-8');
+            $extUpper = htmlspecialchars(strtoupper($item['ext']), ENT_QUOTES, 'UTF-8');
+            $hrefSafe = htmlspecialchars($item['href'], ENT_QUOTES, 'UTF-8');
+            $metaSafe = htmlspecialchars($item['meta'], ENT_QUOTES, 'UTF-8');
+
+            echo '<div class="col">
+                    <div class="card recipe-card h-100 shadow-sm border-0">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <div class="recipe-icon ' . $item['colorClass'] . '">
+                                    <i class="bi ' . $item['icon'] . ' fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <h6 class="card-title mb-1 text-break">' . $tituloSafe . '</h6>
+                                    <div class="small text-muted">
+                                        <span class="badge bg-light text-dark border me-1">' . $extUpper . '</span>' . $metaSafe . '
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-auto d-flex gap-2">
+                                <a class="btn btn-primary btn-sm flex-fill" href="' . $hrefSafe . '" target="_blank" rel="noopener noreferrer">
+                                    <i class="bi bi-box-arrow-up-right"></i> Abrir
+                                </a>';
+            if ($item['descargable']) {
+                echo '          <a class="btn btn-outline-secondary btn-sm" href="' . $hrefSafe . '" download title="Descargar">
+                                    <i class="bi bi-download"></i>
+                                </a>';
             }
-            echo "</ul><br></div>";
-        } else {
-            echo "La carpeta " . htmlspecialchars($dir) . " no existe";
+            echo '          </div>
+                        </div>
+                    </div>
+                  </div>';
         }
+        echo '</div>';
     }
 
     /**
-     * Función recursiva para crear subniveles del menú.
+     * Recopila archivos (y subcarpetas hasta $nivel) de forma segura.
      */
-    public static function crea_enlaces_subdir($url, $nivel) {
-        if ($nivel < 1) return;
-        $archivos = self::leerFicherosCarpeta($url);
-        if ($archivos && count($archivos) > 0) {
-            echo "<ul class='sidebarmenu2'>";
-            foreach ($archivos as $fil) {
-                $url2 = $url . "/" . $fil;
-                self::crea_enlace_lista($url2, $fil);
-                if (is_dir($url2) && $nivel > 1) {
-                    self::crea_enlaces_subdir($url2, $nivel - 1);
-                }
-            }
-            echo "</ul>";
+    private static function recopilarElementos($absDir, $webDir, $nivel, $prefijo = '') {
+        $resultado = [];
+        if ($nivel < 1) {
+            return $resultado;
         }
-    }
-
-    /**
-     * Crea un <li> con enlace para el menú.
-     */
-    public static function crea_enlace_lista($url, $fil) {
-        $extension = pathinfo($fil, PATHINFO_EXTENSION);
-        $nombre = (strpos($fil, "_") === 2) ? substr($fil, 3) : $fil;
-        if ($extension === "txt") {
-            $href = @file_get_contents($url);
-            $href = $href ? trim($href) : "#";
-            echo "<li><a href='" . htmlspecialchars($href) . "'>" . htmlspecialchars($nombre) . "</a></li>";
-        } else {
-            $href = is_dir($url) ? '#' : $url;
-            echo "<li><a href='" . htmlspecialchars($href) . "'>" . htmlspecialchars($nombre) . "</a></li>";
-        }
-    }
-
-    /**
-     * Crea un menú horizontal automatizado a partir del contenido de $url.
-     */
-    public static function crea_enlaces_menu($url) {
-        $archivos = self::leerFicherosCarpeta($url);
-        if (count($archivos) > 0) {
-            echo '<div class="sidebarmenu"><br><ul id="sidebarmenu1">';
-            foreach ($archivos as $fil) {
-                $extension = pathinfo($fil, PATHINFO_EXTENSION);
-                $url2 = $url . "/" . $fil;
-                if ($fil != "novedades_fondo_web" && $fil != "imagenes_fondo_web") {
-                    $fil_ver = $extension == "php" ? substr($fil, 0, -4) : $fil;
-                    $fil_ver = strpos($fil_ver, "_") === 2 ? substr($fil_ver, 3) : $fil_ver;
-                    if (is_dir($url2)) {
-                        echo "<li><a href='" . htmlspecialchars($fil) . "'>$fil_ver</a></li>";
-                    } else {
-                        echo "<li><a href='" . htmlspecialchars($url2) . "'>$fil_ver</a></li>";
-                    }
-                }
-            }
-            echo "</ul><br></div>";
-        }
-    }
-
-    /**
-     * Carga novedades desde un directorio.
-     */
-    public static function carga_novedades($dir) {
-        $cadena = "";
-        if (is_dir($dir)) {
-            $archivos = self::leerFicherosCarpeta($dir);
-            if (count($archivos) > 0) {
-                ksort($archivos);
-                $cadena .= "<ul class='novedades'>";
-                foreach ($archivos as $fil) {
-                    $url = $dir . "/" . $fil;
-                    if (!is_dir($url)) {
-                        $extension = pathinfo($fil, PATHINFO_EXTENSION);
-                        $fil_sin_ext = basename($fil, '.' . $extension);
-                    } else {
-                        $extension = "";
-                        $fil_sin_ext = $fil;
-                    }
-                    $href = is_dir($url) ? '#' : $url;
-                    if ($extension === "txt") {
-                        $href = @file_get_contents($url);
-                        $href = $href ? trim($href) : "#";
-                    }
-                    $nombre = (strpos($fil_sin_ext, "_") === 2) ? substr($fil_sin_ext, 3) : $fil_sin_ext;
-                    $imagen = "";
-                    if (strpos($nombre, "_") > 0) {
-                        $bandera = "./img/banderas/" . substr($nombre, 0, strpos($nombre, "_"));
-                        $nombre = substr($nombre, strpos($nombre, "_") + 1);
-                        $imagen = "<img class='banderas img-responsive' src='" . htmlspecialchars($bandera) . "' alt='bandera'>";
-                    }
-                    $cadena .= "<li><a href='" . htmlspecialchars($href) . "'>$imagen $nombre</a>";
-                    if (is_dir($url)) {
-                        $cadena .= self::carga_novedades($url);
-                    }
-                }
-                $cadena .= "</ul>";
-            }
-        }
-        return $cadena;
-    }
-
-    /**
-     * Carga todas las imágenes de un directorio y las muestra.
-     */
-    public static function carga_todas_imagenes($dir) {
-        $archivos = self::leerFicherosCarpeta($dir);
+        $archivos = self::leerFicherosCarpeta($absDir);
         foreach ($archivos as $fil) {
-            $url = $dir . "/" . $fil;
-            $extension = pathinfo($fil, PATHINFO_EXTENSION);
-            if (in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
-                $alt = htmlspecialchars(basename($fil, '.' . $extension));
-                echo "<img src='" . htmlspecialchars($url) . "' width='300' alt='$alt'>";
+            $absChild = $absDir . DIRECTORY_SEPARATOR . $fil;
+            $webChild = $webDir . '/' . $fil;
+            $nombreLimpio = (strpos($fil, '_') === 2) ? substr($fil, 3) : $fil;
+
+            if (is_dir($absChild)) {
+                $subPrefijo = ($prefijo === '') ? $nombreLimpio : $prefijo . ' / ' . $nombreLimpio;
+                $resultado = array_merge($resultado, self::recopilarElementos($absChild, $webChild, $nivel - 1, $subPrefijo));
+                continue;
             }
+
+            $ext = strtolower(pathinfo($fil, PATHINFO_EXTENSION));
+            $titulo = pathinfo($nombreLimpio, PATHINFO_FILENAME);
+            if ($prefijo !== '') {
+                $titulo = $prefijo . ' — ' . $titulo;
+            }
+
+            if ($ext === 'txt') {
+                $contenido = @file_get_contents($absChild);
+                $href = $contenido ? trim($contenido) : '#';
+                if (!preg_match('#^https?://#i', $href)) {
+                    $href = '#';
+                }
+                $resultado[] = [
+                    'titulo'      => $titulo,
+                    'ext'         => 'WEB',
+                    'href'        => $href,
+                    'meta'        => 'Enlace externo',
+                    'icon'        => 'bi-link-45deg',
+                    'colorClass'  => 'text-primary',
+                    'descargable' => false,
+                ];
+                continue;
+            }
+
+            $icon = 'bi-file-earmark-text-fill';
+            $colorClass = 'text-secondary';
+            if ($ext === 'pdf') {
+                $icon = 'bi-file-earmark-pdf-fill';
+                $colorClass = 'text-danger';
+            } elseif (in_array($ext, ['odt', 'doc', 'docx'], true)) {
+                $icon = 'bi-file-earmark-word-fill';
+                $colorClass = 'text-primary';
+            } elseif (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                $icon = 'bi-file-earmark-image-fill';
+                $colorClass = 'text-success';
+            }
+
+            $tamano = @filesize($absChild);
+            $resultado[] = [
+                'titulo'      => $titulo,
+                'ext'         => $ext ?: 'ARCHIVO',
+                'href'        => self::codificarRutaWeb($webChild),
+                'meta'        => ($tamano !== false) ? self::formatearTamano($tamano) : '',
+                'icon'        => $icon,
+                'colorClass'  => $colorClass,
+                'descargable' => true,
+            ];
         }
+        return $resultado;
     }
 
     /**
-     * Devuelve un array con los ficheros de un directorio.
+     * Devuelve un array con los ficheros visibles de un directorio.
      */
     public static function leerFicherosCarpeta($dir) {
         $archivos = [];
         if ($gd = @opendir($dir)) {
             while (false !== ($fil = readdir($gd))) {
-                if ($fil != "." && $fil != ".." && substr($fil, 0, 1) != '_' && substr($fil, 0, 1) != '.') {
+                if ($fil !== '.' && $fil !== '..' && $fil[0] !== '_' && $fil[0] !== '.') {
                     $archivos[$fil] = $fil;
                 }
             }
@@ -162,4 +218,3 @@ class Util {
         return $archivos;
     }
 }
-?>

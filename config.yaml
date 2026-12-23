@@ -1,0 +1,37 @@
+name: "Colla Gastronómica"
+version: "1.0.0"
+slug: "colla_gastronomica"
+description: "Guía de restaurantes y recetas de la Colla Gastronómica"
+url: "https://github.com/fxblascob/colla"
+arch:
+  - amd64
+  - aarch64
+  - armv7
+startup: application
+boot: auto
+init: true
+ingress: true
+ingress_port: 80
+panel_icon: "mdi:silverware-fork-knife"
+panel_title: "Colla"
+panel_admin: false
+ports:
+  80/tcp: 8099
+ports_description:
+  80/tcp: "Acceso web directo opcional (dejar vacío para usar solo la barra lateral de HA)"
+services:
+  - "mysql:want"
+options:
+  db_host: "core-mariadb"
+  db_port: 3306
+  db_name: "colla"
+  db_user: "colla"
+  db_pass: "cambia_esta_clave"
+  auto_import_sql: true
+schema:
+  db_host: str
+  db_port: port
+  db_name: str
+  db_user: str
+  db_pass: password
+  auto_import_sql: bool

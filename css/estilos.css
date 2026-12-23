@@ -1,163 +1,213 @@
-#page {   font-size: 100%;     font-family:Arial, Helvetica, sans-serif; width: 99%; }
-#page  header {
-    height: 10%;
-    border: solid 1px grey; 
-    border-radius: 5px;
-    background-image: linear-gradient( #8e544c, white);
-    padding:10px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+/* Estilos generales de Restaurants+ · Colla 359 */
+body {
+    background-color: #f6f4f2;
+    color: #2c2420;
 }
-#page nav {    
-    padding:10x;
-    display: flex;
+
+.app-header {
+    background: linear-gradient(135deg, #662726 0%, #8e3b38 100%);
+    color: #fff;
 }
-#page header p, #titulo {
-    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-    font-size: 2em;
-    text-shadow: 2px 2px #928787;
-    color:#662726;
-}
-#page header #izq {
-    background-image: url("../img/erasmus/cabecera.png");
-    background-size: 70%;
-    background-position: 0px;
-    background-repeat: no-repeat;
-    width: 40%;
-    height: 100%;
-    float:left;
-}
-#page header #cen {    width: 40%;    float:left;}
-#page header #der {
-    /*background-image: url("../img/ies/ies_logo.jpg");*/
-    background-image: url("../img/ies/logo_ies_transparente.png");
-    background-position: 0px;
-    background-size:70%;
-    background-repeat: no-repeat;
-    width: 20%;
-    height: 100%;
-    float: right;
-}
-main #iconos {
-    text-align: center;
-}
-main #iconos ul{
-    list-style-type:none;
-    padding: 0px;
-    margin: 0px;
-}
-main #iconos img{
-   /*width:180px;*/
-   max-width: 180px;
-   padding: 5px;
-}
-main #portada {
-    font-size: 1.2em;
-    text-align: justify;
-    color:#662726;
-}
-#novedades-message, #historico-message {
-    padding:5px;
-    margin:5px 0px 0px 5px;
-    border:1px grey solid;
+
+.logo-cabecera {
+    width: 68px;
+    height: auto;
     border-radius: 10px;
-    background-image: linear-gradient( #8e544c, white);
-    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-    font-size: 1em;
-    color:#662726;
-    font-weight:bold;
-}
-/*main  #novedades ul li a, main  #historico ul li a {*/
-main  #novedades ul li a{
-    color:rgb(57, 64, 65);
-    text-decoration:none;
-}
-main #historico > ul > li > a {   /* primer nivel carpetas en azul*/
-    color:blue;
-    text-decoration:none;
-} 
-main #historico > ul > li > ul  li  a{   /* siguientes niveles normal */
-    color:rgb(57, 64, 65);
-    text-decoration:none;
-    font-size: 0.7em;
-} 
-
-main #novedades ul, main #historico ul{
-    width:100%;
-    padding:5px;
-    margin:0px 0px 0px 5px;
-    list-style:inside;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 4px;
 }
 
+.nav-anadir-activo {
+    box-shadow: 0 0 0 2px #fff;
+}
 
-main  #novedades ul li a:hover, main #historico ul li a:hover{ color:red; }
-main #novedades ul li , main #historico ul li  { list-style: none;}
+/* Chips rápidos de filtrado */
+.filter-chip {
+    background-color: #fff;
+    border: 1px solid #d8d2cd;
+    color: #4a3f3a;
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.82rem;
+    transition: all 0.15s ease;
+}
 
-footer {
-    margin-top: 10px;
-    text-align:center; 
-    font-size: 1em;
-    color:#662726;
-    border: solid 1px grey; 
-    background-image: linear-gradient( white,  #8e544c);
-    border-radius: 5px; 
-    display: inline-flex;
-    justify-content: flex-start;
-    align-items: center;
-    flex-wrap: wrap;
-    width:99%;
+.filter-chip:hover {
+    background-color: #f3ece9;
+    border-color: #b79c98;
 }
-footer #redes_sociales {  width:20%; }
-footer #redes_sociales img {  width:20px;    padding:5px;}
-footer p {    width:50%;}
 
-/* per enllaços en la part central */
-.enlaces-centro{
-    margin:25px 0px 25px 0px;
+.filter-chip.active {
+    background-color: #662726;
+    border-color: #662726;
+    color: #fff;
 }
-.enlaces-centro ul{
-    width:100%;
-    padding:5px;
-    margin:0px 0px 0px 50px;
-    list-style:none;
-}
-.enlaces-centro ul li a{
-    color:rgb(57, 64, 65);
-    text-decoration:none;
-}
-.enlaces-centro ul li a:hover{ color:red; }
 
-img.banderas  {
-    width: 25px;
+.filter-chip.active i {
+    color: #ffd54f !important;
 }
-.col-contenedor {
-    width: 100%;
+
+/* Badges clicables (Visitado <-> Pendiente) */
+.badge-toggle {
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.badge-toggle:hover {
+    transform: translateY(-1px);
+    opacity: 0.9;
+}
+
+/* Tabla escritorio */
+.col-comentarios {
+    max-width: 360px;
+    font-size: 0.92rem;
+}
+
+/* Tarjetas móvil de restaurantes */
+.restaurant-card {
+    border: 1px solid rgba(102, 39, 38, 0.12);
+    border-radius: 12px;
+}
+
+/* Tarjetas de recetas (Menjars de la terra) */
+.recipe-card {
+    border-radius: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.recipe-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.recipe-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background-color: #f8f9fa;
     display: flex;
-}
-.col-contenedor  .col-izq {
-    float:left;
-    width: 50%;
-    text-align: center;
-}
-.col-contenedor  .col-izq .enlaces-centro, .col-contenedor  .col-der .enlaces-centro{    text-align: left; }
-
-.col-contenedor  .col-der {   width: 50%; text-align: center;}
-
-/* intento centrar las imagenes del thumbail pero no lo consigo, al final pongo margin-left*/
-.imagenes {
-    margin-left: 10%;
-    padding: 10px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
-/* Responsive table styles */
+/* Selector interactivo de estrellas */
+.star-picker .star-btn {
+    text-decoration: none;
+    line-height: 1;
+    transition: transform 0.12s ease;
+}
+
+.star-picker .star-btn:hover {
+    transform: scale(1.18);
+}
+
+.estrellas-display i {
+    font-size: 0.92rem;
+}
+
+/* Mapa interactivo Leaflet */
+#mapaRestaurantes {
+    width: 100%;
+    height: 540px;
+    z-index: 1;
+}
+
+#mapaSelector {
+    width: 100%;
+    height: 300px;
+    z-index: 1;
+}
+
 @media (max-width: 576px) {
-    .table th:nth-child(5),
-    .table td:nth-child(5) {
-        display: none;
+    #mapaRestaurantes {
+        height: 420px;
     }
-    .table td, .table th {
-        padding: 0.3em 0.4em;
-        font-size: 0.75em;
-    }
+}
+
+.map-pin-wrapper {
+    background: transparent;
+    border: none;
+}
+
+.map-pin {
+    width: 34px;
+    height: 34px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.map-pin i {
+    transform: rotate(45deg);
+    font-size: 0.9rem;
+}
+
+.map-pin-visitado {
+    background-color: #662726;
+}
+
+.map-pin-top {
+    background: linear-gradient(135deg, #c98a00, #8e3b38);
+    border-color: #ffd54f;
+}
+
+.map-pin-pendiente {
+    background-color: #e67e22;
+}
+
+.leyenda-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.leyenda-top {
+    background: #c98a00;
+    border: 1px solid #8e3b38;
+}
+
+.leyenda-visitado {
+    background: #662726;
+}
+
+.leyenda-pendiente {
+    background: #e67e22;
+}
+
+.map-popup {
+    min-width: 210px;
+}
+
+/* Toast container y botón flotante subir arriba */
+#toastContainer {
+    z-index: 1090;
+}
+
+#btnSubirArriba {
+    position: fixed;
+    right: 18px;
+    bottom: 22px;
+    width: 44px;
+    height: 44px;
+    z-index: 1050;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#btnSubirArriba.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
 }

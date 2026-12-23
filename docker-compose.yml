@@ -1,0 +1,37 @@
+services:
+  colla:
+    build: .
+    container_name: colla_web
+    restart: unless-stopped
+    ports:
+      - "8099:80"
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_NAME: colla
+      DB_USER: colla
+      DB_PASS: colla_local
+      AUTO_IMPORT_SQL: "true"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  mariadb:
+    image: mariadb:10.11
+    container_name: colla_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: colla
+      MARIADB_USER: colla
+      MARIADB_PASSWORD: colla_local
+      MARIADB_ROOT_PASSWORD: colla_root_local
+    volumes:
+      - colla_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  colla_db_data:
